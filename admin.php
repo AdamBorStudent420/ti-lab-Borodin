@@ -4,6 +4,7 @@ require_once __DIR__ . '/baza.php';
 
 $blad = '';
 
+// Obsługa dodawania usługi
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['akcja'] ?? '') === 'dodaj') {
   $nazwa = trim($_POST['nazwa'] ?? '');
   $cena = filter_input(INPUT_POST, 'cena', FILTER_VALIDATE_INT);
@@ -15,12 +16,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['akcja'] ?? '') === 'dodaj'
       'cena' => $cena
     ]);
 
-    // Przekierowanie po zapisie (PRG) – F5 nie zdubluje dodanej usługi
     header('Location: admin.php');
     exit;
   } else {
     $blad = 'Podaj poprawną nazwę (maks. 100 znaków) oraz cenę (minimum 1 zł).';
   }
+}
+
+// Obsługa usuwania pojedynczej usługi
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['akcja'] ?? '') === 'usun') {
+  $id = (int) ($_POST['id'] ?? 0);
+  if ($id > 0) {
+    $z = $pdo->prepare('DELETE FROM uslugi WHERE id = :id');
+    $z->execute(['id' => $id]);
+  }
+
+  header('Location: admin.php');
+  exit;
 }
 
 $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
@@ -31,65 +43,97 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAl
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel admina – Szprycha</title>
-  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-  <main>
-    <section>
-      <h2>Witaj, <?= htmlspecialchars($_SESSION['uzytkownik']) ?></h2>
-      <p>
-        <a href="index.php">Zobacz stronę główną</a> | 
-        <a href="wyloguj.php" style="color: #dc2626; font-weight: 600;">Wyloguj się</a>
-      </p>
-    </section>
+<body class="bg-light">
 
-    <section>
-      <h2>Dodaj nową usługę</h2>
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <span class="navbar-brand mb-0 h1">Szprycha – CMS</span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-light small">Zalogowany: <strong><?= htmlspecialchars($_SESSION['uzytkownik']) ?></strong></span>
+        <a href="index.php" class="btn btn-outline-light btn-sm">Podgląd strony</a>
+        <a href="wyloguj.php" class="btn btn-danger btn-sm">Wyloguj</a>
+      </div>
+    </div>
+  </nav>
 
-      <?php if ($blad !== ''): ?>
-        <p style="color: #dc2626; font-weight: 600;"><?= htmlspecialchars($blad) ?></p>
-      <?php endif; ?>
+  <div class="container">
+    <?php if ($blad !== ''): ?>
+      <div class="alert alert-danger" role="alert">
+        <?= htmlspecialchars($blad) ?>
+      </div>
+    <?php else: ?>
+      <div class="alert alert-info" role="alert">
+        Zarządzanie cennikiem serwisu. Aktualna liczba usług w bazie: <strong><?= count($uslugi) ?></strong>.
+      </div>
+    <?php endif; ?>
 
-      <form method="post" style="max-width: 450px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: left;">
-        <input type="hidden" name="akcja" value="dodaj">
-
-        <div>
-          <label for="nazwa" style="font-weight: 600;">Nazwa</label>
-          <input id="nazwa" name="nazwa" required maxlength="100" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px;">
+    <div class="row g-4">
+      <!-- Lewa kolumna: tabela usług (na telefonie pełna szerokość, od md 8/12) -->
+      <div class="col-12 col-md-8">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">
+            Lista usług w bazie
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Usługa</th>
+                  <th class="text-end">Cena</th>
+                  <th class="text-end">Akcje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($uslugi as $usluga): ?>
+                  <tr>
+                    <td><?= (int) $usluga['id'] ?></td>
+                    <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
+                    <td class="text-end"><?= (int) $usluga['cena'] ?> zł</td>
+                    <td class="text-end">
+                      <form method="post" class="d-inline">
+                        <input type="hidden" name="akcja" value="usun">
+                        <input type="hidden" name="id" value="<?= (int) $usluga['id'] ?>">
+                        <button class="btn btn-sm btn-outline-danger">Usuń</button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
 
-        <div>
-          <label for="cena" style="font-weight: 600;">Cena (zł)</label>
-          <input id="cena" name="cena" type="number" min="1" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px;">
+      <!-- Prawa kolumna: formularz dodawania (na telefonie schodzi pod tabelę) -->
+      <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">
+            Dodaj nową usługę
+          </div>
+          <div class="card-body">
+            <form method="post">
+              <input type="hidden" name="akcja" value="dodaj">
+
+              <div class="mb-3">
+                <label for="nazwa" class="form-label">Nazwa</label>
+                <input id="nazwa" name="nazwa" class="form-control" required maxlength="100">
+              </div>
+
+              <div class="mb-3">
+                <label for="cena" class="form-label">Cena (zł)</label>
+                <input id="cena" name="cena" type="number" min="1" class="form-control" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">Dodaj</button>
+            </form>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <button type="submit" style="padding: 12px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
-          Dodaj
-        </button>
-      </form>
-    </section>
-
-    <section>
-      <h2>Lista usług w bazie</h2>
-      <table class="price-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Usługa</th>
-            <th class="num">Cena</th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($uslugi as $u): ?>
-            <tr>
-              <td><?= (int) $u['id'] ?></td>
-              <td><?= htmlspecialchars($u['nazwa']) ?></td>
-              <td class="num"><?= (int) $u['cena'] ?> zł</td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </section>
-  </main>
 </body>
 </html>

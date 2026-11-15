@@ -32,35 +32,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Logowanie – Szprycha</title>
-  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-  <main>
-    <section style="max-width: 420px; margin: 40px auto;">
-      <h2>Logowanie do panelu</h2>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center">Panel Szprycha</h1>
 
-      <?php if ($blad !== ''): ?>
-        <p style="color: #dc2626; font-weight: 600;"><?= htmlspecialchars($blad) ?></p>
-      <?php endif; ?>
+            <?php if ($blad !== ''): ?>
+              <div class="alert alert-danger" role="alert">
+                <?= htmlspecialchars($blad) ?>
+              </div>
+            <?php endif; ?>
 
-      <form method="post" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
-        <label>
-          Login:
-          <input type="text" name="login" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px;">
-        </label>
+            <form method="post">
+              <div class="mb-3">
+                <label for="login" class="form-label">Login</label>
+                <input id="login" type="text" name="login" class="form-control" required autofocus>
+              </div>
 
-        <label>
-          Hasło:
-          <input type="password" name="haslo" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px;">
-        </label>
+              <div class="mb-3">
+                <label for="haslo" class="form-label">Hasło</label>
+                <input id="haslo" type="password" name="haslo" class="form-control" required>
+              </div>
 
-        <button type="submit" style="padding: 12px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
-          Zaloguj się
-        </button>
-      </form>
+              <button type="submit" class="btn btn-primary w-100">Zaloguj się</button>
+            </form>
 
-      <p style="margin-top: 20px;"><a href="index.php">← Powrót na stronę główną</a></p>
-    </section>
-  </main>
+            <div class="mt-3 text-center">
+              <a href="index.php" class="text-decoration-none small">&larr; Powrót na stronę główną</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

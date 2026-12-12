@@ -72,6 +72,8 @@ $cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
         </article>
       </div>
 
+      <p id="status" role="status"></p>
+
       <table class="price-table">
         <thead>
           <tr>

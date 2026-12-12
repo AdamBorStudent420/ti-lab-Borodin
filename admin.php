@@ -44,6 +44,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAl
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel admina – Szprycha</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="admin.js" defer></script>
 </head>
 <body class="bg-light">
 
@@ -59,13 +60,15 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAl
   </nav>
 
   <div class="container">
+    <div id="api-komunikat" class="alert d-none" role="alert"></div>
+
     <?php if ($blad !== ''): ?>
       <div class="alert alert-danger" role="alert">
         <?= htmlspecialchars($blad) ?>
       </div>
     <?php else: ?>
       <div class="alert alert-info" role="alert">
-        Zarządzanie cennikiem serwisu. Aktualna liczba usług w bazie: <strong><?= count($uslugi) ?></strong>.
+        Zarządzanie cennikiem serwisu. Aktualna liczba usług w bazie: <strong id="liczba-uslug"><?= count($uslugi) ?></strong>.
       </div>
     <?php endif; ?>
 
@@ -86,7 +89,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAl
                   <th class="text-end">Akcje</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="tabela-uslug">
                 <?php foreach ($uslugi as $usluga): ?>
                   <tr>
                     <td><?= (int) $usluga['id'] ?></td>
@@ -114,7 +117,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAl
             Dodaj nową usługę
           </div>
           <div class="card-body">
-            <form method="post">
+            <form id="form-dodaj" method="post">
               <input type="hidden" name="akcja" value="dodaj">
 
               <div class="mb-3">

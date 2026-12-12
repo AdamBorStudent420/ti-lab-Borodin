@@ -12,7 +12,19 @@ function odpowiedz(int $kod, array $dane): void {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-  $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
+  if (isset($_GET['max']) && $_GET['max'] !== '') {
+    $max = filter_input(INPUT_GET, 'max', FILTER_VALIDATE_INT);
+    if ($max === false || $max < 0) {
+      odpowiedz(400, ['blad' => 'Nieprawidłowa maksymalna cena.']);
+    }
+
+    $z = $pdo->prepare('SELECT id, nazwa, cena FROM uslugi WHERE cena <= :max ORDER BY id');
+    $z->execute(['max' => $max]);
+    $uslugi = $z->fetchAll();
+  } else {
+    $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
+  }
+
   odpowiedz(200, $uslugi);
 }
 

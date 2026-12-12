@@ -261,3 +261,32 @@ footer p {
     flex: 1 1 100%;
   }
 }
+
+.filter-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-bar label {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.filter-bar input {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 140px;
+  font-size: 1rem;
+}
+
+#wykres {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  margin: 28px auto 0 auto;
+}

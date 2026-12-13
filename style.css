@@ -1,10 +1,13 @@
 :root {
   --primary-color: #0284c7;
   --primary-hover: #0369a1;
-  --bg-color: #e0f2fe;        /* Jasnoniebieskie tło strony */
-  --card-bg: #ffffff;         /* Kontrastujące białe tło kart i sekcji */
+  --bg-color: #3b2a1e;        /* Ciemny brąz widoczny, zanim wczyta się zdjęcie tła */
+  --card-bg: rgba(255, 255, 255, 0.85); /* Białe, lekko przezroczyste tło kart i sekcji */
+  /* Karty z usługami leżą na sekcji, więc oba tła się nakładają
+     i karta wychodzi mniej przezroczysta, niż sugeruje sama liczba */
+  --offer-card-bg: rgba(255, 255, 255, 0.95);
   --text-main: #1e293b;
-  --text-muted: #64748b;
+  --text-muted: #000000;
   --border-radius: 16px;
   --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
 }
@@ -20,6 +23,17 @@ body {
   color: var(--text-main);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.6;
+}
+
+/* Zdjęcie warsztatu jako nieruchome tło całej strony.
+   Osobna warstwa zamiast background-attachment: fixed, bo to drugie
+   nie działa w Safari na iPhonie. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("img/tlo-warsztat.jpg") center / cover no-repeat;
 }
 
 /* Wyśrodkowany nagłówek w formie zaokrąglonej wyspy */
@@ -120,7 +134,7 @@ section > p {
 .card {
   flex: 1 1 240px;
   max-width: 280px;
-  background: #f8fafc;
+  background: var(--offer-card-bg);
   border: 1px solid #e2e8f0;
   border-radius: 14px;
   padding: 24px 20px;
@@ -154,7 +168,6 @@ section > p {
 
 .card--highlight {
   border: 2px solid var(--primary-color);
-  background: #ffffff;
 }
 
 .badge {
@@ -266,7 +279,7 @@ footer p {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 12px 28px;
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
@@ -276,12 +289,24 @@ footer p {
   color: var(--text-main);
 }
 
-.filter-bar input {
+.filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-bar input,
+.filter-bar select {
   padding: 8px 12px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  width: 140px;
   font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+}
+
+.filter-bar input {
+  width: 140px;
 }
 
 #wykres {
@@ -289,4 +314,96 @@ footer p {
   width: 100%;
   max-width: 650px;
   margin: 28px auto 0 auto;
+}
+
+/* Galeria – lista miniatur przewijana poziomo */
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 8px 8px 16px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color) transparent;
+}
+
+.gallery li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.gallery__link {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.gallery__link img {
+  display: block;
+  /* Na telefonie węższe, żeby było widać kawałek następnego zdjęcia */
+  width: min(280px, 60vw);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.gallery__link:hover img,
+.gallery__link:focus-visible img {
+  transform: scale(1.05);
+}
+
+.gallery__link:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+/* Powiększone zdjęcie (okno <dialog>) */
+.lightbox {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: 94vw;
+  max-height: 94vh;
+  overflow: visible;
+}
+
+.lightbox::backdrop {
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.lightbox img {
+  display: block;
+  max-width: 94vw;
+  max-height: 90vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox__close:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+/* Strona pod powiększonym zdjęciem się nie przewija */
+body:has(.lightbox[open]) {
+  overflow: hidden;
 }

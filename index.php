@@ -5,6 +5,10 @@ $firma = 'Szprycha';
 $rok = date('Y');
 
 $cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
+
+// Zdjęcia w galerii (dodawane w panelu admina): pełne wersje w img/galeria/,
+// miniatury w img/galeria/miniatury/
+$galeria = $pdo->query('SELECT plik FROM zdjecia ORDER BY id')->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -37,6 +41,9 @@ $cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
     <nav class="menu">
       <a href="#uslugi">Usługi</a>
       <a href="#cennik">Cennik</a>
+      <?php if ($galeria): ?>
+        <a href="#galeria">Galeria</a>
+      <?php endif; ?>
       <a href="#kontakt">Kontakt</a>
     </nav>
   </header>
@@ -73,8 +80,20 @@ $cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
       </div>
 
       <div class="filter-bar">
-        <label for="max">Maksymalna cena (zł):</label>
-        <input id="max" type="number" min="0" placeholder="np. 100">
+        <div class="filter-field">
+          <label for="max">Maksymalna cena (zł):</label>
+          <input id="max" type="number" min="0" placeholder="np. 100">
+        </div>
+
+        <div class="filter-field">
+          <label for="sortuj">Sortuj:</label>
+          <select id="sortuj">
+            <option value="">Domyślnie</option>
+            <option value="nazwa">Nazwa (A–Z)</option>
+            <option value="cena-rosnaco">Cena rosnąco</option>
+            <option value="cena-malejaco">Cena malejąco</option>
+          </select>
+        </div>
       </div>
 
       <p id="status" role="status"></p>
@@ -97,7 +116,31 @@ $cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY id')->fetchAll();
       </table>
       <svg id="wykres" role="img" aria-label="Wykres cen usług"></svg>
     </section>
+
+    <?php if ($galeria): ?>
+      <section id="galeria">
+        <h2>Galeria</h2>
+        <p>Zajrzyj do naszego warsztatu.</p>
+
+        <ul class="gallery">
+          <?php foreach ($galeria as $zdjecie): ?>
+            <li>
+              <a class="gallery__link" href="img/galeria/<?= htmlspecialchars($zdjecie['plik']) ?>">
+                <img src="img/galeria/miniatury/<?= htmlspecialchars($zdjecie['plik']) ?>"
+                     alt="Zdjęcie z warsztatu Szprycha"
+                     width="280" height="210" loading="lazy">
+              </a>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </section>
+    <?php endif; ?>
   </main>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Powiększone zdjęcie">
+    <img alt="">
+    <button type="button" class="lightbox__close" aria-label="Zamknij">&times;</button>
+  </dialog>
 
   <footer id="kontakt">
     <h2>Kontakt</h2>

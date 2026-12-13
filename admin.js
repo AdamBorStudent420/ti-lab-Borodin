@@ -86,3 +86,11 @@ formularz.addEventListener('submit', async function (event) {
     pokazKomunikat('Nie udało się połączyć z API.', 'danger');
   }
 });
+
+// Formularze z atrybutem data-potwierdz (np. usuwanie zdjęcia) pytają przed wysłaniem
+document.addEventListener('submit', function (event) {
+  const pytanie = event.target.dataset.potwierdz;
+  if (pytanie && !confirm(pytanie)) {
+    event.preventDefault();
+  }
+});
